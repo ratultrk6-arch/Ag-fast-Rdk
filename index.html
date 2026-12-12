@@ -49,7 +49,6 @@
       gap: 14px;
     }
 
-    /* Top Bar */
     .top-bar {
       background: var(--bg-panel);
       border: 1px solid var(--border-soft);
@@ -141,7 +140,6 @@
       border-color: var(--blue-bright);
     }
 
-    /* Main Portal Card */
     .portal-card {
       background: var(--bg-panel);
       border: 1px solid var(--border-soft);
@@ -321,13 +319,12 @@
       color: #cbd5e1;
     }
 
-    /* Admin Panel Overlay */
     .admin-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 15, 0.82);
-      z-index: 999;
+      background: rgba(2, 6, 15, 0.85);
+      z-index: 9999;
       padding: 14px;
       overflow-y: auto;
       justify-content: center;
@@ -488,22 +485,20 @@
 </head>
 <body>
   <div class="app-wrap">
-    <!-- Top Header -->
     <div class="top-bar">
       <div class="brand-left">
         <div class="logo-box">AR</div>
         <div class="brand-name">AG RDK <span>RATUL</span></div>
       </div>
       <div class="top-actions">
-        <button class="yt-pill-btn" onclick="openTopYouTube()">
+        <button type="button" class="yt-pill-btn" id="topYtBtn">
           <span>▶</span>
           <span>YouTube</span>
         </button>
-        <button class="gear-btn" title="Settings" onclick="requestAdminAccess()">⚙️</button>
+        <button type="button" class="gear-btn" id="openSettingsBtn" title="Settings">⚙️</button>
       </div>
     </div>
 
-    <!-- Main Unlock Portal -->
     <div class="portal-card">
       <div class="portal-badge">LINK UNLOCK PORTAL</div>
       <h1 class="portal-title">AG RDK RATUL Download</h1>
@@ -523,7 +518,7 @@
 
       <div id="tasksContainer"></div>
 
-      <button class="unlock-btn" id="unlockBtn" onclick="handleDownloadClick()">
+      <button type="button" class="unlock-btn" id="unlockBtn">
         Locked • 2 tasks left
       </button>
 
@@ -533,12 +528,11 @@
     </div>
   </div>
 
-  <!-- Password Protected Admin Panel -->
   <div class="admin-backdrop" id="adminBackdrop">
     <div class="admin-modal">
       <div class="admin-head">
         <h2>Admin Panel</h2>
-        <button class="close-btn" onclick="closeAdminPanel()">✕</button>
+        <button type="button" class="close-btn" id="closeAdminBtn">✕</button>
       </div>
       <p class="admin-sub">
         Apply changes for this session, or export a configured page to keep them.
@@ -556,14 +550,14 @@
 
       <div class="manage-header">
         <h3>Manage Tasks</h3>
-        <button class="add-task-btn" onclick="addNewTask()">+ Add Task</button>
+        <button type="button" class="add-task-btn" id="addTaskBtn">+ Add Task</button>
       </div>
 
       <div id="taskEditorsContainer"></div>
 
       <div class="admin-footer">
-        <button class="save-admin-btn" onclick="saveAdminConfig()">Apply Changes</button>
-        <button class="reset-admin-btn" onclick="resetTasksState()">Reset Progress</button>
+        <button type="button" class="save-admin-btn" id="saveAdminBtn">Apply Changes</button>
+        <button type="button" class="reset-admin-btn" id="resetAdminBtn">Reset Progress</button>
       </div>
 
       <div class="admin-status" id="adminStatus"></div>
@@ -571,177 +565,224 @@
   </div>
 
   <script>
-    // Settings পাসওয়ার্ড
-    const SETTINGS_PASSWORD = "ratulato1";
-    const CONFIG_STORAGE_KEY = "ag_rdk_ratul_portal_v2";
-    const DONE_STORAGE_KEY = "ag_rdk_ratul_done_v2";
+    (function () {
+      const SETTINGS_PASSWORD = "ratulato1";
+      const CONFIG_STORAGE_KEY = "ag_rdk_ratul_portal_v3";
+      const DONE_STORAGE_KEY = "ag_rdk_ratul_done_v3";
 
-    const DEFAULT_CONFIG = {
-      downloadUrl: "https://www.mediafire.com/file/kri93vwfp0b477y/AG+TOOL+V6.1.apk/file",
-      youtubeUrl: "https://www.youtube.com",
-      tasks: [
-        {
-          id: "sub_task_1",
-          title: "Subscribe to AG RDK RATUL",
-          buttonLabel: "Subscribe",
-          url: "https://www.youtube.com",
-          mode: "TIMED",
-          waitTime: 5
-        },
-        {
-          id: "sub_task_2",
-          title: "Subscribe Backup Channel",
-          buttonLabel: "Subscribe",
-          url: "https://www.youtube.com",
-          mode: "TIMED",
-          waitTime: 5
+      const DEFAULT_CONFIG = {
+        downloadUrl: "https://www.mediafire.com/file/kri93vwfp0b477y/AG+TOOL+V6.1.apk/file",
+        youtubeUrl: "https://www.youtube.com",
+        tasks: [
+          {
+            id: "sub_task_1",
+            title: "Subscribe to AG RDK RATUL",
+            buttonLabel: "Subscribe",
+            url: "https://www.youtube.com",
+            mode: "TIMED",
+            waitTime: 5
+          },
+          {
+            id: "sub_task_2",
+            title: "Subscribe Backup Channel",
+            buttonLabel: "Subscribe",
+            url: "https://www.youtube.com",
+            mode: "TIMED",
+            waitTime: 5
+          }
+        ]
+      };
+
+      let config = loadConfig();
+      let completedTaskIds = loadCompletedTasks();
+      let isAdminUnlocked = false;
+      const activeTimers = {};
+
+      function loadConfig() {
+        try {
+          const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          return {
+            downloadUrl: parsed.downloadUrl || DEFAULT_CONFIG.downloadUrl,
+            youtubeUrl: parsed.youtubeUrl || DEFAULT_CONFIG.youtubeUrl,
+            tasks: Array.isArray(parsed.tasks) && parsed.tasks.length > 0
+              ? parsed.tasks
+              : cloneDefault().tasks
+          };
+        } catch (e) {
+          return cloneDefault();
         }
-      ]
-    };
+      }
 
-    let config = loadConfig();
-    let completedTaskIds = loadCompletedTasks();
-    let isAdminUnlocked = false;
-    let activeTimers = {};
-
-    function loadConfig() {
-      try {
-        const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-        const parsed = JSON.parse(raw);
-        return {
-          downloadUrl: parsed.downloadUrl || DEFAULT_CONFIG.downloadUrl,
-          youtubeUrl: parsed.youtubeUrl || DEFAULT_CONFIG.youtubeUrl,
-          tasks: Array.isArray(parsed.tasks) && parsed.tasks.length > 0
-            ? parsed.tasks
-            : JSON.parse(JSON.stringify(DEFAULT_CONFIG.tasks))
-        };
-      } catch (err) {
+      function cloneDefault() {
         return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
       }
-    }
 
-    function loadCompletedTasks() {
-      try {
-        const raw = localStorage.getItem(DONE_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (err) {
-        return [];
+      function loadCompletedTasks() {
+        try {
+          const raw = localStorage.getItem(DONE_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
       }
-    }
 
-    function saveCompletedTasks() {
-      localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify(completedTaskIds));
-    }
+      function saveCompletedTasks() {
+        try {
+          localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify(completedTaskIds));
+        } catch (e) {}
+      }
 
-    function openTopYouTube() {
-      window.open(config.youtubeUrl || "https://www.youtube.com", "_blank", "noopener,noreferrer");
-    }
+      function saveConfigToStorage() {
+        try {
+          localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(config));
+        } catch (e) {}
+      }
 
-    function renderPortal() {
-      const container = document.getElementById("tasksContainer");
-      const progressText = document.getElementById("progressText");
-      const progressFill = document.getElementById("progressFill");
-      const unlockBtn = document.getElementById("unlockBtn");
+      function openUrl(url) {
+        if (!url) return;
+        const win = window.open(url, "_blank", "noopener,noreferrer");
+        if (!win) {
+          window.location.href = url;
+        }
+      }
 
-      const total = config.tasks.length;
-      const validDone = config.tasks.filter(t => completedTaskIds.includes(t.id)).length;
-      const percent = total > 0 ? Math.round((validDone / total) * 100) : 0;
+      function renderPortal() {
+        const container = document.getElementById("tasksContainer");
+        const progressText = document.getElementById("progressText");
+        const progressFill = document.getElementById("progressFill");
+        const unlockBtn = document.getElementById("unlockBtn");
 
-      progressText.textContent = `${validDone}/${total}`;
-      progressFill.style.width = `${percent}%`;
+        const total = config.tasks.length;
+        const validDone = config.tasks.filter(function (t) {
+          return completedTaskIds.indexOf(t.id) !== -1;
+        }).length;
+        const percent = total > 0 ? Math.round((validDone / total) * 100) : 0;
 
-      container.innerHTML = "";
-      config.tasks.forEach(task => {
-        const isDone = completedTaskIds.includes(task.id);
-        const isVerifying = Boolean(activeTimers[task.id]);
+        progressText.textContent = validDone + "/" + total;
+        progressFill.style.width = percent + "%";
 
-        const card = document.createElement("div");
-        card.className = "task-card";
+        container.innerHTML = "";
 
-        const info = document.createElement("div");
-        info.className = "task-info";
+        config.tasks.forEach(function (task) {
+          const isDone = completedTaskIds.indexOf(task.id) !== -1;
+          const timerObj = activeTimers[task.id];
 
-        const titleEl = document.createElement("div");
-        titleEl.className = "task-title";
-        titleEl.textContent = task.title || "Subscribe";
+          const card = document.createElement("div");
+          card.className = "task-card";
 
-        const metaEl = document.createElement("div");
-        metaEl.className = "task-meta";
-        const waitSec = Number(task.waitTime) > 0 ? Number(task.waitTime) : 5;
-        metaEl.textContent = task.mode === "INSTANT"
-          ? "TAP TO OPEN"
-          : `TIMED • ${waitSec}S`;
+          const info = document.createElement("div");
+          info.className = "task-info";
 
-        info.appendChild(titleEl);
-        info.appendChild(metaEl);
+          const titleEl = document.createElement("div");
+          titleEl.className = "task-title";
+          titleEl.textContent = task.title || "Subscribe";
 
-        const btn = document.createElement("button");
-        btn.className = "action-btn sub-btn";
+          const metaEl = document.createElement("div");
+          metaEl.className = "task-meta";
+          const waitSec = Number(task.waitTime) > 0 ? Number(task.waitTime) : 5;
+          metaEl.textContent = task.mode === "INSTANT" ? "TAP TO OPEN" : "TIMED • " + waitSec + "S";
 
-        if (isDone) {
-          btn.classList.add("done");
-          btn.textContent = "✓ Done";
-        } else if (isVerifying) {
-          btn.classList.add("verifying");
-          btn.textContent = `Wait ${activeTimers[task.id].left}s`;
+          info.appendChild(titleEl);
+          info.appendChild(metaEl);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "action-btn sub-btn";
+
+          if (isDone) {
+            btn.className += " done";
+            btn.textContent = "✓ Done";
+          } else if (timerObj) {
+            btn.className += " verifying";
+            btn.textContent = "Wait " + timerObj.left + "s";
+          } else {
+            btn.textContent = task.buttonLabel || "Subscribe";
+          }
+
+          btn.addEventListener("click", function () {
+            startTask(task);
+          });
+
+          card.appendChild(info);
+          card.appendChild(btn);
+          container.appendChild(card);
+        });
+
+        const remaining = Math.max(0, total - validDone);
+        if (total > 0 && remaining === 0) {
+          unlockBtn.className = "unlock-btn ready";
+          unlockBtn.textContent = "⬇️ Unlock Download Link";
         } else {
-          btn.textContent = task.buttonLabel || "Subscribe";
+          unlockBtn.className = "unlock-btn";
+          unlockBtn.textContent = remaining === 1
+            ? "Locked • 1 task left"
+            : "Locked • " + remaining + " tasks left";
+        }
+      }
+
+      function startTask(task) {
+        if (task.url) {
+          openUrl(task.url);
         }
 
-        btn.onclick = () => startTask(task);
+        if (completedTaskIds.indexOf(task.id) !== -1) {
+          return;
+        }
 
-        card.appendChild(info);
-        card.appendChild(btn);
-        container.appendChild(card);
-      });
-
-      const remaining = Math.max(0, total - validDone);
-      if (total > 0 && remaining === 0) {
-        unlockBtn.className = "unlock-btn ready";
-        unlockBtn.textContent = "⬇️ Unlock Download Link";
-      } else {
-        unlockBtn.className = "unlock-btn";
-        unlockBtn.textContent = remaining === 1
-          ? "Locked • 1 task left"
-          : `Locked • ${remaining} tasks left`;
-      }
-    }
-
-    function startTask(task) {
-      if (task.url) {
-        window.open(task.url, "_blank", "noopener,noreferrer");
-      }
-
-      if (completedTaskIds.includes(task.id)) {
-        return;
-      }
-
-      if (task.mode === "INSTANT") {
-        markTaskCompleted(task.id);
-        return;
-      }
-
-      if (activeTimers[task.id]) {
-        return;
-      }
-
-      let left = Number(task.waitTime) > 0 ? Number(task.waitTime) : 5;
-      activeTimers[task.id] = { left };
-      renderPortal();
-
-      const interval = setInterval(() => {
-        left -= 1;
-        if (left > 0) {
-          activeTimers[task.id].left = left;
-          renderPortal();
-        } else {
-          clearInterval(interval);
-          delete activeTimers[task.id];
+        if (task.mode === "INSTANT") {
           markTaskCompleted(task.id);
+          return;
         }
-      }, 1000);
-    }
 
-    function markTaskCompleted(taskId) {
-      if (!completed
+        if (activeTimers[task.id]) {
+          return;
+        }
+
+        let left = Number(task.waitTime) > 0 ? Number(task.waitTime) : 5;
+        activeTimers[task.id] = { left: left };
+        renderPortal();
+
+        const interval = setInterval(function () {
+          left -= 1;
+          if (left > 0) {
+            activeTimers[task.id].left = left;
+            renderPortal();
+          } else {
+            clearInterval(interval);
+            delete activeTimers[task.id];
+            markTaskCompleted(task.id);
+          }
+        }, 1000);
+      }
+
+      function markTaskCompleted(taskId) {
+        if (completedTaskIds.indexOf(taskId) === -1) {
+          completedTaskIds.push(taskId);
+          saveCompletedTasks();
+        }
+        renderPortal();
+      }
+
+      function handleDownloadClick() {
+        const total = config.tasks.length;
+        const validDone = config.tasks.filter(function (t) {
+          return completedTaskIds.indexOf(t.id) !== -1;
+        }).length;
+
+        if (total === 0 || validDone < total) {
+          alert("আগে সব Subscribe টাস্ক সম্পন্ন করুন!");
+          return;
+        }
+
+        if (!config.downloadUrl) {
+          alert("Download URL সেট করা নেই!");
+          return;
+        }
+
+        openUrl(config.downloadUrl);
+      }
+
+      function requestAdminAccess() {
+        const entered = prompt

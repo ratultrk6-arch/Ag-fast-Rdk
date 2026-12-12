@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AG RDK RATUL - Unlock & Download</title>
+  <style>
+    :root {
+      --bg-main: #060913;
+      --bg-card: #0d1526;
+      --bg-card-2: #111c33;
+      --blue-primary: #1d6eff;
+      --blue-bright: #3b82f6;
+      --blue-glow: rgba(29, 110, 255, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(59, 130, 246, 0.22);
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #0f1f44 0%, var(--bg-main) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      background: rgba(13, 21, 38, 0.92);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--blue-primary), #00b4ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 0 15px var(--blue-glow);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .lock-btn {
+      background: rgba(29, 110, 255, 0.14);
+      color: var(--blue-bright);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lock-btn:hover {
+      background: rgba(29, 110, 255, 0.25);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .progress-box {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(59, 130, 246, 0.16);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #080d1a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue-primary), #38bdf8);
+      transition: width 0.35s ease;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .task-btn {
+      width: 100%;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 13px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .task-btn:hover {
+      border-color: var(--blue-bright);
+      transform: translateY(-1px);
+    }
+
+    .task-btn.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(29, 110, 255, 0.2);
+      color: #93c5fd;
+    }
+
+    .task-btn.done .badge {
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+
+    .download-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: not-allowed;
+      background: #1e293b;
+      color: #64748b;
+      transition: all 0.25s ease;
+    }
+
+    .download-btn.unlocked {
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--blue-primary), #00a8ff);
+      color: #ffffff;
+      box-shadow: 0 8px 24px var(--blue-glow);
+    }
+
+    .download-btn.unlocked:hover {
+      filter: brightness(1.08);
+    }
+
+    .settings-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .settings-panel.show {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      background: #070c18;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 13px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .save-btn {
+      flex: 1;
+      background: var(--blue-primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reset-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 12px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-badge">AG</div>
+        <div>
+          <div class="brand-title">AG RDK RATUL</div>
+          <div class="brand-sub">Fast &amp; Secure Unlock</div>
+        </div>
+      </div>
+      <button class="lock-btn" onclick="openSettings()">⚙️ Settings</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">লিংক আনলক করুন</div>
+      <div class="card-desc">
+        নিচের ধাপটি সম্পন্ন করলে আপনার ডাউনলোড বাটন আনলক হয়ে যাবে।
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-top">
+          <span>Unlock Progress</span>
+          <span id="progressText">0 / 1 Completed</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="task-list">
+        <button class="task-btn" id="ytTaskBtn" onclick="completeYouTubeTask()">
+          <span>▶️ Subscribe on YouTube</span>
+          <span class="badge" id="ytBadge">Pending</span>
+        </button>
+      </div>
+
+      <button class="download-btn" id="downloadBtn" onclick="handleDownload()">
+        🔒 Locked Download Link
+      </button>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel">
+      <div class="card-title">লিংক সেটিংস (Password Protected)</div>
+      <div class="card-desc">
+        সঠিক পাসওয়ার্ড দিয়ে যেকোনো YouTube লিংক বা Download লিংক বসিয়ে Save করুন।
+      </div>
+
+      <div class="form-group">
+        <label for="ytInput">YouTube Channel / Video Link</label>
+        <input type="url" id="ytInput" placeholder="https://youtube.com/@yourchannel" />
+      </div>
+
+      <div class="form-group">
+        <label for="dlInput">Download Link</label>
+        <input type="url" id="dlInput" placeholder="https://www.mediafire.com/..." />
+      </div>
+
+      <div class="btn-row">
+        <button class="save-btn" onclick="saveLinks()">Save Links</button>
+        <button class="reset-btn" onclick="resetProgress()">Reset Task</button>
+      </div>
+
+      <div class="msg" id="settingsMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    // Settings পাসওয়ার্ড
+    const ADMIN_PASSWORD = "ratulato1";
+
+    // ডিফল্ট লিংকসমূহ
+    const DEFAULT_LINKS = {
+      yt: "https://www.youtube.com/@AGRDKRATUL",
+      dl: "https://www.mediafire.com/"
+    };
+
+    const STORAGE_KEY = "ag_rdk_unlock_config_v1";
+    let ytDone = false;
+
+    function getLinks() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return {
+          yt: saved && saved.yt ? saved.yt : DEFAULT_LINKS.yt,
+          dl: saved && saved.dl ? saved.dl : DEFAULT_LINKS.dl
+        };
+      } catch (e) {
+        return DEFAULT_LINKS;
+      }
+    }
+
+    function updateUI() {
+      const btn = document.getElementById("ytTaskBtn");
+      const badge = document.getElementById("ytBadge");
+      const dlBtn = document.getElementById("downloadBtn");
+      const fill = document.getElementById("progressFill");
+      const text = document.getElementById("progressText");
+
+      if (ytDone) {
+        btn.classList.add("done");
+        badge.textContent = "Completed ✓";
+        fill.style.width = "100%";
+        text.textContent = "1 / 1 Completed";
+        dlBtn.classList.add("unlocked");
+        dlBtn.textContent = "⬇️ Download Now (Unlocked)";
+      } else {
+        btn.classList.remove("done");
+        badge.textContent = "Pending";
+        fill.style.width = "0%";
+        text.textContent = "0 / 1 Completed";
+        dlBtn.classList.remove("unlocked");
+        dlBtn.textContent = "🔒 Locked Download Link";
+      }
+    }
+
+    function completeYouTubeTask() {
+      const links = getLinks();
+      window.open(links.yt, "_blank", "noopener,noreferrer");
+      setTimeout(() => {
+        ytDone = true;
+        updateUI();
+      }, 1500);
+    }
+
+    function handleDownload() {
+      if (!ytDone) {
+        alert("আগে YouTube সাবস্ক্রাইব টাস্কটি সম্পন্ন করুন!");
+        return;
+      }
+      const links = getLinks();
+      window.open(links.dl, "_blank", "noopener,noreferrer");
+    }
+
+    function openSettings() {
+      const panel = document.getElementById("settingsPanel");
+      if (panel.classList.contains("show")) {
+        panel.classList.remove("show");
+        return;
+      }
+      const pass = prompt("Settings খুলতে পাসওয়ার্ড দিন:");
+      if (pass === null) return;
+      if (pass === ADMIN_PASSWORD) {
+        const links = getLinks();
+        document.getElementById("ytInput").value = links.yt;
+        document.getElementById("dlInput").value = links.dl;
+        document.getElementById("settingsMsg").style.color = "#6ee7b7";
+        document.getElementById("settingsMsg").textContent = "পাসওয়ার্ড সঠিক হয়েছে। YouTube ও Download লিংক বদলাতে পারেন।";
+        panel.classList.add("show");
+      } else {
+        alert("ভুল পাসওয়ার্ড!");
+      }
+    }
+
+    function saveLinks() {
+      const ytVal = document.getElementById("ytInput").value.trim();
+      const dlVal = document.getElementById("dlInput").value.trim();
+      const msg = document.getElementById("settingsMsg");
+
+      if (!ytVal.startsWith("http") || !dlVal.startsWith("http")) {
+        msg.style.color = "#fca5a5";
+        msg.textContent = "অনুগ্রহ করে সঠিক http:// বা https:// লিংক দিন।";
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ yt: ytVal, dl: dlVal }));
+      msg.style.color = "#6ee7b7";
+      msg.textContent = "নতুন YouTube ও Download লিংক সংরক্ষণ করা হয়েছে!";
+    }
+
+    function resetProgress() {
+      ytDone = false;
+      updateUI();
+      const msg = document.getElementById("settingsMsg");
+      msg.style.color = "#93c5fd";
+      msg.textContent = "টাস্ক রিসেট করা হয়েছে।";
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
